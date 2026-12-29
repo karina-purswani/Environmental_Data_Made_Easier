@@ -1,7 +1,7 @@
 # Phase 01 — Project Setup and Foundation
 
 **Branch:** `phase01` (note: `phases.md` lists `phase-01-project-setup`)  
-**Status:** Implementation complete — pending local execution, migrations, and manual/automated testing
+**Status:** Implementation complete — manual verification completed by project owner (automated tests not yet executed)
 
 ---
 
@@ -179,8 +179,18 @@ Environmental_Project_Group/
 ## 7. Testing Status and Known Limitations
 
 ### Testing / Verification Status
-- **Not yet completed:** Automated backend tests, Django system checks (`manage.py check`), PostgreSQL migrations (`manage.py migrate`), frontend production build (`npm.cmd run build`), and live manual end-to-end verification (browser → Django → PostgreSQL) have **not** been executed as part of the Phase 01 scaffolding tasks.
-- Team members must replace the local `CHANGE_ME` placeholders in `backend/.env`, run migrations, and verify both servers before opening a Pull Request into `develop`.
+
+**Manual verification (completed and confirmed by the project owner):**
+- Django migrations executed successfully.
+- `GET /api/v1/health/` returned HTTP `200`.
+- PostgreSQL 17 connection reported healthy.
+- React frontend at `http://localhost:5173` successfully communicated with Django.
+- Frontend displayed both **Backend API** and **PostgreSQL** as **Connected**.
+
+**Automated testing and remaining checks (not yet executed):**
+- Automated backend tests (`python manage.py test`), Django system checks (`manage.py check`), and frontend production build (`npm.cmd run build`) have **not** been executed.
+- Manual verification of the disconnected/error states (network failure and HTTP `503` database-disconnected response) has not been recorded here.
+- Note: Team members setting up a fresh local clone still need to replace the `CHANGE_ME` placeholders in their local `backend/.env`, run migrations, and verify both servers.
 
 ### Documentation / Process Discrepancies to Note
 - The active Git branch is named `phase01`, while `phases.md` lists `phase-01-project-setup`.
@@ -206,4 +216,4 @@ Environmental_Project_Group/
 
 Phase 01 establishes the clean, modular three-tier foundation for the Environmental Awareness Web App using **React + Vite + Tailwind CSS v4**, **Python 3.12 + Django 5.2 LTS + DRF**, and **PostgreSQL 17** configuration via environment variables. A working code path connects the frontend status page (`src/App.jsx` → `healthService.js` → `api.js`) to the backend health endpoint (`GET /api/v1/health/`), which verifies database connectivity with `SELECT 1` without exposing sensitive details.
 
-All Phase 01 application files, dependency manifests, `.env.example` templates, and setup documentation are in place on branch `phase01`. Next step before merging to `develop` and tagging `v0.1-project-setup`: configure local PostgreSQL credentials in `backend/.env`, run migrations, perform live end-to-end verification (loading, connected, and disconnected/503 states), and capture screenshots for the guide demonstration.
+All Phase 01 application files, dependency manifests, `.env.example` templates, and setup documentation are in place on branch `phase01`. Manual verification by the project owner confirmed that Django migrations succeeded, `GET /api/v1/health/` returned HTTP `200` with a healthy PostgreSQL 17 connection, and the React frontend at `http://localhost:5173` communicated with Django and displayed both **Backend API** and **PostgreSQL** as **Connected**. Automated tests have not been executed yet. Next steps before merging to `develop` and tagging `v0.1-project-setup`: capture guide-demo screenshots if needed, optionally add/run automated tests, review the Pull Request, and merge.
