@@ -3,11 +3,16 @@ const API_BASE_URL = (
 ).replace(/\/+$/, '')
 
 export class ApiError extends Error {
-  constructor(message, { status = null, data = null } = {}) {
+  constructor(
+    message,
+    { status = null, data = null, code = null, details = null } = {},
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.data = data
+    this.code = code
+    this.details = details
   }
 }
 
@@ -42,9 +47,17 @@ export async function apiRequest(path, options = {}) {
   }
 
   if (!response.ok) {
-    throw new ApiError(`Request failed with status ${response.status}.`, {
+    const errorPayload = data?.error
+    const message =
+      typeof errorPayload?.message === 'string' && errorPayload.message.trim()
+        ? errorPayload.message
+        : `Request failed with status ${response.status}.`
+
+    throw new ApiError(message, {
       status: response.status,
       data,
+      code: typeof errorPayload?.code === 'string' ? errorPayload.code : null,
+      details: errorPayload?.details ?? null,
     })
   }
 
