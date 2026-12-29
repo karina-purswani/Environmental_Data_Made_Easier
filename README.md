@@ -59,9 +59,16 @@ Environmental_Data_Made_Easier/
 │   ├── config/                 # Django project settings, WSGI/ASGI, root URLs
 │   │   ├── settings.py
 │   │   └── urls.py
-│   └── core/                   # Core app (health-check endpoint & shared utilities)
+│   ├── core/                   # Core app (health-check endpoint & shared utilities)
+│   │   ├── urls.py
+│   │   └── views.py
+│   └── environment/            # Environmental data services and API endpoints
+│       ├── apps.py
 │       ├── urls.py
-│       └── views.py
+│       ├── views.py
+│       └── services/
+│           ├── open_meteo_air_quality.py
+│           └── open_meteo_weather.py
 ├── frontend/
 │   ├── node_modules/           # Local npm packages (gitignored)
 │   ├── .env                    # Optional local frontend env file (gitignored)
@@ -79,6 +86,7 @@ Environmental_Data_Made_Easier/
 │       │   └── StatusBadge.jsx
 │       └── services/
 │           ├── api.js
+│           ├── environmentService.js
 │           └── healthService.js
 ├── docs/
 │   └── module-reports/         # Per-phase delivery reports
@@ -91,7 +99,7 @@ Environmental_Data_Made_Easier/
 └── design.md
 ```
 
-Additional Django apps (such as `locations`, `environment`, `observations`, `campaigns`, `explanations`, and `accounts`) and frontend modules are added incrementally as their respective phases are implemented.
+Additional Django apps (such as `locations`, `observations`, `campaigns`, `explanations`, and `accounts`) and frontend modules are added incrementally as their respective phases are implemented.
 
 ---
 
@@ -258,6 +266,8 @@ Additional frontend scripts defined in `frontend/package.json`:
 | Frontend Web App (Vite) | `http://localhost:5173` |
 | Backend Server (Django) | `http://127.0.0.1:8000` |
 | Health-Check API | `http://127.0.0.1:8000/api/v1/health/` |
+| Current Weather API | `http://127.0.0.1:8000/api/v1/environment/weather/?latitude=<lat>&longitude=<lon>` |
+| Current Air Quality API | `http://127.0.0.1:8000/api/v1/environment/air-quality/?latitude=<lat>&longitude=<lon>` |
 | Django Admin | `http://127.0.0.1:8000/admin/` |
 
 API endpoints are prefixed with `/api/v1/` (see `Architecture.md`). Future module endpoints will be documented as each phase is implemented.
