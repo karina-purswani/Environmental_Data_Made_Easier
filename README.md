@@ -62,10 +62,14 @@ Environmental_Data_Made_Easier/
 │   ├── core/                   # Core app (health-check endpoint & shared utilities)
 │   │   ├── urls.py
 │   │   └── views.py
-│   └── environment/            # Environmental data services and API endpoints
+│   └── environment/            # Environmental services, validation, and API endpoints
+│       ├── air_quality_validator.py
 │       ├── apps.py
+│       ├── quality_classifier.py
 │       ├── urls.py
+│       ├── validation_rules.py
 │       ├── views.py
+│       ├── weather_validator.py
 │       └── services/
 │           ├── open_meteo_air_quality.py
 │           └── open_meteo_weather.py

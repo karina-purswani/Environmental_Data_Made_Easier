@@ -6,6 +6,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .air_quality_validator import validate_air_quality_data
+from .quality_classifier import classify_data_quality
 from .services import (
     AirQualityAPIError,
     AirQualityInputError,
@@ -18,6 +20,7 @@ from .services import (
     fetch_current_air_quality,
     fetch_current_weather,
 )
+from .weather_validator import validate_weather_data
 
 _WEATHER_ORIGIN_NOTE = (
     'Modeled/forecast weather data from Open-Meteo, '
@@ -71,6 +74,7 @@ def _build_success_response(
     *,
     category: str,
     default_origin_note: str,
+    validator,
 ) -> Response:
     readings = {
         key: {
@@ -80,20 +84,35 @@ def _build_success_response(
         for key, reading in (payload.get('readings') or {}).items()
     }
 
+    record = {
+        'status': 'ok',
+        'category': category,
+        'source': payload.get('source'),
+        'data_origin': payload.get('data_origin'),
+        'data_origin_note': payload.get('data_origin_note') or default_origin_note,
+        'attribution': payload.get('attribution'),
+        'location': payload.get('location'),
+        'observed_at': payload.get('observed_at'),
+        'fetched_at': payload.get('fetched_at'),
+        'timezone': payload.get('timezone'),
+        'interval_seconds': payload.get('interval_seconds'),
+        'readings': readings,
+    }
+
+    validation_result = validator(record)
+    quality = classify_data_quality(validation_result)
+
     return Response(
         {
-            'status': 'ok',
-            'category': category,
-            'source': payload.get('source'),
-            'data_origin': payload.get('data_origin'),
-            'data_origin_note': payload.get('data_origin_note') or default_origin_note,
-            'attribution': payload.get('attribution'),
-            'location': payload.get('location'),
-            'observed_at': payload.get('observed_at'),
-            'fetched_at': payload.get('fetched_at'),
-            'timezone': payload.get('timezone'),
-            'interval_seconds': payload.get('interval_seconds'),
-            'readings': readings,
+            **record,
+            'data_quality': {
+                'status': quality['status'],
+                'label': quality['label'],
+                'meaning': quality['meaning'],
+                'is_usable': quality['is_usable'],
+                'error_count': quality['error_count'],
+                'warning_count': quality['warning_count'],
+            },
         },
         status=status.HTTP_200_OK,
     )
@@ -164,6 +183,7 @@ class CurrentWeatherView(APIView):
             data,
             category='weather',
             default_origin_note=_WEATHER_ORIGIN_NOTE,
+            validator=validate_weather_data,
         )
 
 
@@ -212,4 +232,5 @@ class CurrentAirQualityView(APIView):
             data,
             category='air_quality',
             default_origin_note=_AIR_QUALITY_ORIGIN_NOTE,
+            validator=validate_air_quality_data,
         )
