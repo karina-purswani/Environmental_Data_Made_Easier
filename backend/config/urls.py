@@ -21,4 +21,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/', include('core.urls')),
     path('api/v1/environment/', include('environment.urls')),
+    path('api/v1/locations/', include('locations.urls')),
+    path('api/v1/readings/', include('environment.reading_urls')),
 ]

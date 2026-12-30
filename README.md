@@ -62,17 +62,35 @@ Environmental_Data_Made_Easier/
 │   ├── core/                   # Core app (health-check endpoint & shared utilities)
 │   │   ├── urls.py
 │   │   └── views.py
-│   └── environment/            # Environmental services, validation, and API endpoints
+│   ├── locations/              # Saved locations model, admin, and read-only API
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── migrations/
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── urls.py
+│   │   └── views.py
+│   └── environment/            # Models, services, validation, persistence, and APIs
+│       ├── admin.py
 │       ├── air_quality_validator.py
 │       ├── apps.py
+│       ├── management/
+│       │   └── commands/
+│       │       └── seed_environment.py
+│       ├── migrations/
+│       ├── models.py
 │       ├── quality_classifier.py
+│       ├── reading_urls.py
+│       ├── reading_views.py
+│       ├── serializers.py
 │       ├── urls.py
 │       ├── validation_rules.py
 │       ├── views.py
 │       ├── weather_validator.py
 │       └── services/
 │           ├── open_meteo_air_quality.py
-│           └── open_meteo_weather.py
+│           ├── open_meteo_weather.py
+│           └── persistence.py
 ├── frontend/
 │   ├── node_modules/           # Local npm packages (gitignored)
 │   ├── .env                    # Optional local frontend env file (gitignored)
@@ -103,7 +121,7 @@ Environmental_Data_Made_Easier/
 └── design.md
 ```
 
-Additional Django apps (such as `locations`, `observations`, `campaigns`, `explanations`, and `accounts`) and frontend modules are added incrementally as their respective phases are implemented.
+Additional Django apps (such as `observations`, `campaigns`, `explanations`, and `accounts`) and frontend modules are added incrementally as their respective phases are implemented.
 
 ---
 
@@ -194,13 +212,16 @@ To generate a local `DJANGO_SECRET_KEY` using Python:
 python -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
 
-### Run Django Migrations
+### Run Django Migrations and Seed Reference Data
 
 With PostgreSQL running and `backend/.env` configured:
 
 ```powershell
 python manage.py migrate
+python manage.py seed_environment
 ```
+
+`seed_environment` is idempotent and creates/updates the 11 supported `EnvironmentalParameter` records (from `environment/validation_rules.py`) and 2 Open-Meteo `DataSource` records (`open-meteo-weather` and `open-meteo-air-quality`). It does not create sample locations, readings, or secrets.
 
 *(Optional)* Create a local superuser account if you need access to Django Admin:
 
@@ -272,9 +293,22 @@ Additional frontend scripts defined in `frontend/package.json`:
 | Health-Check API | `http://127.0.0.1:8000/api/v1/health/` |
 | Current Weather API | `http://127.0.0.1:8000/api/v1/environment/weather/?latitude=<lat>&longitude=<lon>` |
 | Current Air Quality API | `http://127.0.0.1:8000/api/v1/environment/air-quality/?latitude=<lat>&longitude=<lon>` |
+| Locations List API (read-only) | `http://127.0.0.1:8000/api/v1/locations/` |
+| Stored Readings API (read-only) | `http://127.0.0.1:8000/api/v1/readings/` |
+| Latest Readings API (read-only) | `http://127.0.0.1:8000/api/v1/readings/latest/?location=<location_id>` |
+| Reading History API (read-only) | `http://127.0.0.1:8000/api/v1/readings/history/?location=<location_id>&parameter=<code>` |
 | Django Admin | `http://127.0.0.1:8000/admin/` |
 
-API endpoints are prefixed with `/api/v1/` (see `Architecture.md`). Future module endpoints will be documented as each phase is implemented.
+API endpoints are prefixed with `/api/v1/` (see `Architecture.md`).
+
+- **Read-only stored data endpoints (Phase 04):**
+  - `GET /api/v1/locations/` returns active saved locations ordered by `display_name` (paginated, 20 per page).
+  - `GET /api/v1/readings/` excludes `quality_status=red` by default and excludes inactive locations/parameters; supports `location`, `parameter`, `category`, `quality_status` (`green`/`yellow`/`red`), `start_date`, `end_date`, and `page` (20 per page, newest first).
+  - `GET /api/v1/readings/latest/?location=<id>` returns the newest `green`/`yellow` reading per active parameter for an active location.
+  - `GET /api/v1/readings/history/?location=<id>&parameter=<code>` returns chronological (oldest-first) `green`/`yellow` readings for an active location and active parameter; supports optional `start_date`, `end_date`, and `page` (20 per page).
+  - Internal `validation_notes` are never exposed through public APIs.
+
+Future module endpoints will be documented as each phase is implemented.
 
 ---
 
