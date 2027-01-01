@@ -65,10 +65,32 @@ export async function fetchCurrentWeather(latitude, longitude, options = {}) {
   })
 }
 
-export async function fetchCurrentAirQuality(latitude, longitude, options = {}) {
+export async function fetchCurrentAirQuality(
+  latitude,
+  longitude,
+  options = {},
+) {
   const query = buildCoordinateQuery(latitude, longitude)
   return apiRequest(`/api/v1/environment/air-quality/?${query}`, {
     method: 'GET',
     ...options,
   })
 }
+
+// Rebuild page URLs locally so pagination stays on the configured API host.
+export async function pages(path, filters, signal) {
+  const records = []
+  for (let page = 1; ; page++) {
+    const query = new URLSearchParams({ ...filters, page })
+    const data = await apiRequest('/api/v1/' + path + '/?' + query, { signal })
+    if (!Array.isArray(data?.results))
+      throw new Error('Unexpected response from the server.')
+    records.push(...data.results)
+    if (!data.next) return records
+  }
+}
+export const locations = (signal) => pages('locations', {}, signal)
+export const latest = (location, signal) =>
+  apiRequest('/api/v1/readings/latest/?location=' + location, { signal }).then(
+    (data) => data.results,
+  )
